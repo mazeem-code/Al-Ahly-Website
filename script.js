@@ -1,11 +1,11 @@
 const main = document.querySelector("main");
 
-// Load saved theme
+// Dark mode
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark-mode");
 }
 
-// Players array
+// Players
 const players = [
     { id: 1, name: "Emam Ashour", position: "Midfielder" },
     { id: 2, name: "Marwan Attia", position: "Midfielder" },
@@ -23,11 +23,105 @@ function saveData() {
     localStorage.setItem("activities", JSON.stringify(activities));
 }
 
+// Create element
+function create(tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+
+    if (className) {
+        element.classList.add(...className.split(" "));
+    }
+
+    return element;
+}
+
+// Render players
+function renderPlayers(list = players) {
+    const playerList = document.getElementById("playerList");
+    if (!playerList) return;
+
+    playerList.textContent = "";
+
+    list.forEach(player => {
+        const card = create("div", "", "col-md-4 mb-3");
+        const box = create("div", "", "card p-3");
+        const name = create("h4", player.name);
+        const position = create("p", player.position);
+
+        const button = create(
+            "button",
+            favorites.includes(player.id) ? "Remove Favorite" : "Add Favorite",
+            "btn btn-danger"
+        );
+
+        button.type = "button";
+        button.dataset.action = "favorite";
+        button.dataset.playerId = player.id;
+
+        box.append(name, position, button);
+        card.append(box);
+        playerList.append(card);
+    });
+}
+
+// Render favorites
+function renderFavorites() {
+    const list = document.getElementById("favoriteList");
+    if (!list) return;
+
+    list.textContent = "";
+
+    if (favorites.length === 0) {
+        list.textContent = "No favorite players.";
+        return;
+    }
+
+    favorites.forEach(id => {
+        const player = players.find(item => item.id === id);
+
+        if (player) {
+            list.append(create("li", player.name, "list-group-item"));
+        }
+    });
+}
+
+// Render activities
+function renderActivities() {
+    const list = document.getElementById("activityList");
+    if (!list) return;
+
+    list.textContent = "";
+
+    activities.forEach(activity => {
+        const item = create(
+            "li", "", "list-group-item d-flex justify-content-between"
+        );
+
+        item.dataset.activityId = activity.id;
+
+        const text = create("span", activity.text);
+        const button = create("button", "Delete", "btn btn-danger btn-sm");
+
+        button.type = "button";
+        button.dataset.action = "delete";
+
+        item.append(text, button);
+        list.append(item);
+    });
+}
+
+// Render all
+function render() {
+    renderPlayers();
+    renderFavorites();
+    renderActivities();
+}
+
 // Add activity
-function addActivity(message) {
+function addActivity(text) {
     activities.unshift({
         id: Date.now(),
-        text: message
+        text: text
     });
 
     if (activities.length > 20) {
@@ -41,181 +135,64 @@ function addActivity(message) {
 if (main) {
 
     // DOM traversal
-    const firstSection = main.children[0];
+    const first = main.children[0];
 
-    if (firstSection) {
-        const parent = firstSection.parentElement;
-        const nextSection = firstSection.nextElementSibling;
+    if (first) {
+        const parent = first.parentElement;
+        const next = first.nextElementSibling;
     }
 
-    // Create Fan Zone
-    const section = document.createElement("section");
+    // Fan Zone
+    const section = create("section", "", "container my-5");
     section.id = "fanZone";
-    section.classList.add("container", "my-5");
 
-    const title = document.createElement("h2");
-    title.textContent = "Al Ahly Fan Zone";
+    const title = create("h2", "Al Ahly Fan Zone");
+    const searchTitle = create("h3", "Search Players");
 
-    const searchTitle = document.createElement("h3");
-    searchTitle.textContent = "Search Players";
+    const search = create("input", "", "form-control");
+    search.id = "playerSearch";
+    search.placeholder = "Search players...";
 
-    const playerSearch = document.createElement("input");
-    playerSearch.setAttribute("type", "text");
-    playerSearch.setAttribute("placeholder", "Search players...");
-    playerSearch.classList.add("form-control");
-    playerSearch.id = "playerSearch";
-
-    const playerList = document.createElement("div");
+    const playerList = create("div", "", "row my-3");
     playerList.id = "playerList";
-    playerList.classList.add("row", "my-3");
 
-    const favoriteTitle = document.createElement("h3");
-    favoriteTitle.textContent = "Favorite Players";
-
-    const favoriteList = document.createElement("ul");
+    const favoriteTitle = create("h3", "Favorite Players");
+    const favoriteList = create("ul", "", "list-group mb-4");
     favoriteList.id = "favoriteList";
-    favoriteList.classList.add("list-group", "mb-4");
 
-    const faqTitle = document.createElement("h3");
-    faqTitle.textContent = "Frequently Asked Questions";
-
-    const faqList = document.createElement("div");
+    const faqTitle = create("h3", "Frequently Asked Questions");
+    const faqList = create("div", "", "mb-4");
     faqList.id = "faqList";
-    faqList.classList.add("mb-4");
 
-    const activityTitle = document.createElement("h3");
-    activityTitle.textContent = "Recent Activities";
-
-    const activityList = document.createElement("ul");
+    const activityTitle = create("h3", "Recent Activities");
+    const activityList = create("ul", "", "list-group mb-3");
     activityList.id = "activityList";
-    activityList.classList.add("list-group", "mb-3");
 
-    const clearButton = document.createElement("button");
-    clearButton.textContent = "Clear Activities";
-    clearButton.setAttribute("type", "button");
-    clearButton.dataset.action = "clear";
-    clearButton.classList.add("btn", "btn-secondary");
+    const clear = create("button", "Clear Activities", "btn btn-secondary");
+    clear.type = "button";
+    clear.dataset.action = "clear";
 
-    const themeButton = document.createElement("button");
-    themeButton.textContent = "Dark Mode";
-    themeButton.setAttribute("type", "button");
-    themeButton.dataset.action = "theme";
-    themeButton.classList.add("btn", "btn-dark", "ms-2");
+    const theme = create(
+        "button",
+        document.body.classList.contains("dark-mode") ? "Light Mode" : "Dark Mode",
+        "btn btn-dark ms-2"
+    );
 
-    if (document.body.classList.contains("dark-mode")) {
-        themeButton.textContent = "Light Mode";
-    }
+    theme.type = "button";
+    theme.dataset.action = "theme";
 
     section.append(
-        title,
-        searchTitle,
-        playerSearch,
-        playerList,
-        favoriteTitle,
-        favoriteList,
-        faqTitle,
-        faqList,
-        activityTitle,
-        activityList,
-        clearButton,
-        themeButton
+        title, searchTitle, search, playerList,
+        favoriteTitle, favoriteList,
+        faqTitle, faqList,
+        activityTitle, activityList,
+        clear, theme
     );
 
     main.append(section);
 
-    // Display players
-    function renderPlayers(list = players) {
-        playerList.textContent = "";
-
-        list.forEach(player => {
-            const card = document.createElement("div");
-            card.classList.add("col-md-4", "mb-3");
-
-            const box = document.createElement("div");
-            box.classList.add("card", "p-3");
-
-            const name = document.createElement("h4");
-            name.textContent = player.name;
-
-            const position = document.createElement("p");
-            position.textContent = player.position;
-
-            const button = document.createElement("button");
-            button.setAttribute("type", "button");
-            button.dataset.action = "favorite";
-            button.dataset.playerId = player.id;
-            button.classList.add("btn", "btn-danger");
-
-            button.textContent = favorites.includes(player.id)
-                ? "Remove Favorite"
-                : "Add Favorite";
-
-            box.append(name, position, button);
-            card.append(box);
-            playerList.append(card);
-        });
-    }
-
-    // Display favorite players
-    function renderFavorites() {
-        favoriteList.textContent = "";
-
-        if (favorites.length === 0) {
-            favoriteList.textContent = "No favorite players.";
-            return;
-        }
-
-        favorites.forEach(id => {
-            const player = players.find(item => item.id === id);
-
-            if (player) {
-                const li = document.createElement("li");
-                li.classList.add("list-group-item");
-                li.textContent = player.name;
-                favoriteList.append(li);
-            }
-        });
-    }
-
-    // Display activities
-    function renderActivities() {
-        activityList.textContent = "";
-
-        activities.forEach(activity => {
-            const li = document.createElement("li");
-            li.classList.add(
-                "list-group-item",
-                "d-flex",
-                "justify-content-between"
-            );
-
-            li.dataset.activityId = activity.id;
-
-            const text = document.createElement("span");
-            text.textContent = activity.text;
-
-            const button = document.createElement("button");
-            button.textContent = "Delete";
-            button.setAttribute("type", "button");
-            button.dataset.action = "delete-activity";
-            button.classList.add("btn", "btn-danger", "btn-sm");
-
-            li.append(text, button);
-            activityList.append(li);
-        });
-    }
-
-    // Render all data
-    function render() {
-        renderPlayers();
-        renderFavorites();
-        renderActivities();
-    }
-
-    render();
-
     // Search players
-    playerSearch.addEventListener("input", function(e) {
+    search.addEventListener("input", e => {
         const value = e.target.value.toLowerCase();
 
         const filtered = players.filter(player =>
@@ -225,43 +202,28 @@ if (main) {
         renderPlayers(filtered);
     });
 
-    // Search key event
-    playerSearch.addEventListener("keydown", function(e) {
+    // Enter key
+    search.addEventListener("keydown", e => {
         if (e.key === "Enter") {
             e.preventDefault();
-            addActivity("Searched for: " + playerSearch.value);
+            addActivity("Searched for: " + search.value);
         }
     });
 
-    // FAQ questions
+    // FAQ
     const questions = [
-        {
-            question: "When was Al Ahly founded?",
-            answer: "Al Ahly was founded on 24 April 1907."
-        },
-        {
-            question: "Where is Al Ahly located?",
-            answer: "Al Ahly is located in Cairo, Egypt."
-        },
-        {
-            question: "What are the club colors?",
-            answer: "Red and white."
-        }
+        ["When was Al Ahly founded?", "Al Ahly was founded on 24 April 1907."],
+        ["Where is Al Ahly located?", "Al Ahly is located in Cairo, Egypt."],
+        ["What are the club colors?", "Red and white."]
     ];
 
-    // Display FAQ
     questions.forEach(faq => {
-        const item = document.createElement("div");
-        item.classList.add("border", "p-3", "mb-2");
+        const item = create("div", "", "border p-3 mb-2");
+        const question = create("button", faq[0], "btn w-100 text-start");
+        const answer = create("p", faq[1]);
 
-        const question = document.createElement("button");
-        question.textContent = faq.question;
-        question.setAttribute("type", "button");
+        question.type = "button";
         question.dataset.action = "faq";
-        question.classList.add("btn", "w-100", "text-start");
-
-        const answer = document.createElement("p");
-        answer.textContent = faq.answer;
         answer.style.display = "none";
 
         item.append(question, answer);
@@ -269,9 +231,8 @@ if (main) {
     });
 
     // Event delegation
-    main.addEventListener("click", function(e) {
+    main.addEventListener("click", e => {
         const button = e.target.closest("button[data-action]");
-
         if (!button) return;
 
         const action = button.dataset.action;
@@ -286,8 +247,6 @@ if (main) {
                 favorites.push(id);
             }
 
-            saveData();
-            render();
             addActivity("Updated favorite players");
         }
 
@@ -301,13 +260,13 @@ if (main) {
         }
 
         // Delete activity
-        if (action === "delete-activity") {
-            const li = button.closest("li");
-            const id = Number(li.dataset.activityId);
+        if (action === "delete") {
+            const item = button.closest("li");
+            const id = Number(item.dataset.activityId);
 
-            activities = activities.filter(item => item.id !== id);
+            activities = activities.filter(a => a.id !== id);
 
-            li.remove();
+            item.remove();
             saveData();
         }
 
@@ -325,100 +284,78 @@ if (main) {
             const dark = document.body.classList.contains("dark-mode");
 
             localStorage.setItem("theme", dark ? "dark" : "light");
-
             button.textContent = dark ? "Light Mode" : "Dark Mode";
         }
     });
+
+    render();
 
     // Search tables
     document.querySelectorAll("table").forEach(table => {
         const rows = table.querySelectorAll("tbody tr");
 
         if (rows.length > 0) {
-            const search = document.createElement("input");
+            const input = create("input", "", "form-control mb-3");
+            input.placeholder = "Search matches...";
 
-            search.setAttribute("type", "text");
-            search.setAttribute("placeholder", "Search matches...");
-            search.classList.add("form-control", "mb-3");
+            table.parentElement.prepend(input);
 
-            table.parentElement.prepend(search);
-
-            search.addEventListener("input", function(e) {
+            input.addEventListener("input", e => {
                 const value = e.target.value.toLowerCase();
 
                 rows.forEach(row => {
                     row.style.display =
-                        row.textContent.toLowerCase().includes(value)
-                        ? ""
-                        : "none";
+                        row.textContent.toLowerCase().includes(value) ? "" : "none";
                 });
             });
         }
     });
 }
 
-// Contact form validation
-const phoneInput = document.getElementById("phone");
+// Contact form
+const phone = document.getElementById("phone");
+const form = phone ? phone.closest("form") : null;
 
-if (phoneInput) {
-    const form = phoneInput.closest("form");
+if (form && phone) {
+    form.setAttribute("novalidate", "true");
 
-    if (form) {
-        const nameInput = document.getElementById("name");
-        const emailInput = document.getElementById("email");
-        const messageInput = document.getElementById("message");
+    const messageBox = create("p", "");
+    messageBox.id = "formMessage";
+    form.append(messageBox);
 
-        phoneInput.setAttribute("required", "true");
-        form.setAttribute("novalidate", "true");
+    // Validate form
+    form.addEventListener("submit", e => {
+        e.preventDefault();
 
-        const messageBox = document.createElement("p");
-        messageBox.id = "formMessage";
-        messageBox.style.marginTop = "10px";
+        const data = new FormData(form);
 
-        form.append(messageBox);
+        const name = String(data.get("name") || "").trim();
+        const email = String(data.get("email") || "").trim();
+        const number = String(data.get("phone") || "").trim();
+        const message = String(data.get("message") || "").trim();
 
-        // Validate contact form
-        form.addEventListener("submit", function(e) {
-            e.preventDefault();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const phonePattern = /^01[0125][0-9]{8}$/;
 
-            const formData = new FormData(form);
+        messageBox.textContent = "";
+        phone.classList.remove("is-invalid");
 
-            const name = String(formData.get("name") || "").trim();
-            const email = String(formData.get("email") || "").trim();
-            const phone = String(formData.get("phone") || "").trim();
-            const message = String(formData.get("message") || "").trim();
+        if (!name || !email || !number || !message) {
+            messageBox.textContent = "Please fill in all required fields.";
+            messageBox.style.color = "red";
+        }
+        else if (!emailPattern.test(email)) {
+            messageBox.textContent = "Enter a valid email address.";
+            messageBox.style.color = "red";
+        }
+        else if (!phonePattern.test(number)) {
+            messageBox.textContent =
+                "Enter a valid Egyptian mobile number (11 digits).";
 
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const phonePattern = /^01[0125][0-9]{8}$/;
-
-            messageBox.textContent = "";
-
-            if (!name || !email || !phone || !message) {
-                messageBox.textContent =
-                    "Please fill in all required fields.";
-                messageBox.style.color = "red";
-                return;
-            }
-
-            if (!emailPattern.test(email)) {
-                messageBox.textContent = "Enter a valid email address.";
-                messageBox.style.color = "red";
-                emailInput.classList.add("is-invalid");
-                return;
-            }
-
-            if (!phonePattern.test(phone)) {
-                messageBox.textContent =
-                    "Enter a valid Egyptian mobile number (11 digits).";
-
-                messageBox.style.color = "red";
-                phoneInput.classList.add("is-invalid");
-                return;
-            }
-
-            emailInput.classList.remove("is-invalid");
-            phoneInput.classList.remove("is-invalid");
-
+            messageBox.style.color = "red";
+            phone.classList.add("is-invalid");
+        }
+        else {
             messageBox.textContent =
                 "Thank you " + name + "! Your message was received.";
 
@@ -429,16 +366,16 @@ if (phoneInput) {
             }
 
             form.reset();
-        });
+        }
+    });
 
-        // Clear validation messages
-        form.addEventListener("input", function(e) {
-            if (e.target.matches("input, textarea")) {
-                messageBox.textContent = "";
-                e.target.classList.remove("is-invalid");
-            }
-        });
-    }
+    // Clear validation message
+    form.addEventListener("input", e => {
+        if (e.target.matches("input, textarea")) {
+            messageBox.textContent = "";
+            e.target.classList.remove("is-invalid");
+        }
+    });
 }
 
 // Dark mode styles
@@ -450,38 +387,48 @@ style.textContent = `
         color: #f5f5f5 !important;
     }
 
-    body.dark-mode main,
-    body.dark-mode .content-section,
-    body.dark-mode #fanZone {
+    body.dark-mode main {
         background-color: #242424 !important;
         color: #f5f5f5 !important;
     }
 
-    body.dark-mode h1,
-    body.dark-mode h2,
-    body.dark-mode h3,
-    body.dark-mode h4,
-    body.dark-mode h5,
-    body.dark-mode p,
-    body.dark-mode li,
-    body.dark-mode label,
-    body.dark-mode td,
-    body.dark-mode th,
-    body.dark-mode span,
-    body.dark-mode legend {
+    body.dark-mode main *:not(img):not(button):not(input):not(textarea):not(select) {
         color: #f5f5f5 !important;
     }
 
-    body.dark-mode .card,
-    body.dark-mode .list-group-item,
-    body.dark-mode fieldset,
-    body.dark-mode .border {
+    body.dark-mode main .card,
+    body.dark-mode main .list-group-item,
+    body.dark-mode main .border {
         background-color: #303030 !important;
         color: #f5f5f5 !important;
         border-color: #555 !important;
     }
 
-    body.dark-mode table {
+    body.dark-mode table,
+    body.dark-mode .table {
+        --bs-table-bg: #303030;
+        --bs-table-color: #f5f5f5;
+        --bs-table-striped-bg: #383838;
+        --bs-table-striped-color: #f5f5f5;
+        --bs-table-hover-bg: #444;
+        --bs-table-hover-color: #fff;
+        --bs-table-border-color: #555;
+
+        background-color: #303030 !important;
+        color: #f5f5f5 !important;
+    }
+
+    body.dark-mode td,
+    body.dark-mode th {
+        background-color: #303030 !important;
+        color: #f5f5f5 !important;
+        border-color: #555 !important;
+        box-shadow: none !important;
+    }
+
+    body.dark-mode .table-light,
+    body.dark-mode .bg-light,
+    body.dark-mode .bg-white {
         background-color: #303030 !important;
         color: #f5f5f5 !important;
     }
@@ -490,26 +437,13 @@ style.textContent = `
     body.dark-mode textarea,
     body.dark-mode select {
         background-color: #333 !important;
-        color: #fff !important;
+        color: white !important;
         border-color: #666 !important;
     }
 
     body.dark-mode input::placeholder,
     body.dark-mode textarea::placeholder {
         color: #bbb !important;
-    }
-
-    body.dark-mode a {
-        color: #ff7777 !important;
-    }
-
-    body.dark-mode .navbar {
-        background-color: #222 !important;
-    }
-
-    body.dark-mode .text-dark,
-    body.dark-mode .text-muted {
-        color: #eee !important;
     }
 
     body.dark-mode img {

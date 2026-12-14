@@ -12,8 +12,7 @@ const players = [
     { id: 2, name: "Marwan Attia", position: "Midfielder" },
     { id: 3, name: "Yasser Ibrahim", position: "Defender" },
     { id: 4, name: "Mohamed El Shenawy", position: "GoalKeepers" },
-    { id: 5, name: "Mostafe Shobeir", position: "Goalkeepers" },
-    { id: 6, name: "Ahmed Sayed Zizo", position: "Wingers" },
+    { id: 6, name: "Ahmed Sayed Zizo", position: "Wingers" }
 ];
 
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];

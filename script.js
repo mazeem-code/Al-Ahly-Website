@@ -1,9 +1,38 @@
 const main = document.querySelector("main");
 
-// Dark mode
+// Dark Mode
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark-mode");
 }
+
+const style = document.createElement("style");
+style.textContent = `
+body.dark-mode { background:#181818 !important; color:#fff !important; }
+body.dark-mode main, body.dark-mode section { color:#fff !important; }
+body.dark-mode main * { border-color:#555; }
+body.dark-mode main h1, body.dark-mode main h2,
+body.dark-mode main h3, body.dark-mode main h4,
+body.dark-mode main p, body.dark-mode main li,
+body.dark-mode main label, body.dark-mode main td,
+body.dark-mode main th, body.dark-mode main a {
+    color:#fff !important;
+}
+body.dark-mode main .card,
+body.dark-mode main .list-group-item,
+body.dark-mode main .border,
+body.dark-mode main td,
+body.dark-mode main th {
+    background:#303030 !important;
+    color:#fff !important;
+}
+body.dark-mode input, body.dark-mode textarea {
+    background:#333 !important;
+    color:#fff !important;
+}
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder { color:#bbb !important; }
+`;
+document.head.append(style);
 
 // Players
 const players = [
@@ -17,192 +46,161 @@ const players = [
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let activities = JSON.parse(localStorage.getItem("activities")) || [];
 
-// Save data
 function saveData() {
     localStorage.setItem("favorites", JSON.stringify(favorites));
     localStorage.setItem("activities", JSON.stringify(activities));
 }
 
-// Create element
-function create(tag, text, className) {
-    const element = document.createElement(tag);
-    element.textContent = text;
-
-    if (className) {
-        element.classList.add(...className.split(" "));
-    }
-
-    return element;
-}
-
-// Render players
-function renderPlayers(list = players) {
+function render() {
     const playerList = document.getElementById("playerList");
+    const favoriteList = document.getElementById("favoriteList");
+    const activityList = document.getElementById("activityList");
+
     if (!playerList) return;
 
     playerList.textContent = "";
+    favoriteList.textContent = "";
+    activityList.textContent = "";
 
-    list.forEach(player => {
-        const card = create("div", "", "col-md-4 mb-3");
-        const box = create("div", "", "card p-3");
-        const name = create("h4", player.name);
-        const position = create("p", player.position);
+    const fragment = document.createDocumentFragment();
 
-        const button = create(
-            "button",
-            favorites.includes(player.id) ? "Remove Favorite" : "Add Favorite",
-            "btn btn-danger"
-        );
+    players.forEach(player => {
+        const card = document.createElement("div");
+        card.classList.add("col-md-4", "mb-3");
 
-        button.type = "button";
+        const box = document.createElement("div");
+        box.classList.add("card", "p-3");
+
+        const name = document.createElement("h4");
+        name.textContent = player.name;
+
+        const position = document.createElement("p");
+        position.textContent = player.position;
+
+        const button = document.createElement("button");
+        button.textContent = favorites.includes(player.id)
+            ? "Remove Favorite" : "Add Favorite";
+
+        button.setAttribute("type", "button");
         button.dataset.action = "favorite";
-        button.dataset.playerId = player.id;
+        button.dataset.id = player.id;
+        button.classList.add("btn", "btn-danger");
 
         box.append(name, position, button);
         card.append(box);
-        playerList.append(card);
+        fragment.append(card);
     });
-}
 
-// Render favorites
-function renderFavorites() {
-    const list = document.getElementById("favoriteList");
-    if (!list) return;
-
-    list.textContent = "";
+    playerList.append(fragment);
 
     if (favorites.length === 0) {
-        list.textContent = "No favorite players.";
-        return;
+        favoriteList.textContent = "No favorite players.";
     }
 
     favorites.forEach(id => {
-        const player = players.find(item => item.id === id);
-
+        const player = players.find(p => p.id === id);
         if (player) {
-            list.append(create("li", player.name, "list-group-item"));
+            const li = document.createElement("li");
+            li.classList.add("list-group-item");
+            li.textContent = player.name;
+            favoriteList.append(li);
         }
     });
-}
-
-// Render activities
-function renderActivities() {
-    const list = document.getElementById("activityList");
-    if (!list) return;
-
-    list.textContent = "";
 
     activities.forEach(activity => {
-        const item = create(
-            "li", "", "list-group-item d-flex justify-content-between"
-        );
+        const li = document.createElement("li");
+        li.classList.add("list-group-item");
+        li.dataset.id = activity.id;
+        li.textContent = activity.text;
 
-        item.dataset.activityId = activity.id;
-
-        const text = create("span", activity.text);
-        const button = create("button", "Delete", "btn btn-danger btn-sm");
-
-        button.type = "button";
+        const button = document.createElement("button");
+        button.textContent = "Delete";
         button.dataset.action = "delete";
+        button.classList.add("btn", "btn-danger", "btn-sm");
 
-        item.append(text, button);
-        list.append(item);
+        li.append(button);
+        activityList.append(li);
     });
 }
 
-// Render all
-function render() {
-    renderPlayers();
-    renderFavorites();
-    renderActivities();
-}
-
-// Add activity
 function addActivity(text) {
-    activities.unshift({
-        id: Date.now(),
-        text: text
-    });
-
-    if (activities.length > 20) {
-        activities.pop();
-    }
-
+    activities.unshift({id:Date.now(), text:text});
+    if (activities.length > 20) activities.pop();
     saveData();
     render();
 }
 
 if (main) {
-
-    // DOM traversal
     const first = main.children[0];
-
     if (first) {
         const parent = first.parentElement;
         const next = first.nextElementSibling;
     }
 
     // Fan Zone
-    const section = create("section", "", "container my-5");
+    const section = document.createElement("section");
     section.id = "fanZone";
+    section.classList.add("container", "my-5");
 
-    const title = create("h2", "Al Ahly Fan Zone");
-    const searchTitle = create("h3", "Search Players");
+    section.innerHTML = `
+        <h2>Al Ahly Fan Zone</h2>
+        <h3>Search Players</h3>
+        <input id="playerSearch" class="form-control"
+        placeholder="Search players...">
+        <div id="playerList" class="row my-3"></div>
 
-    const search = create("input", "", "form-control");
-    search.id = "playerSearch";
-    search.placeholder = "Search players...";
+        <h3>Favorite Players</h3>
+        <ul id="favoriteList" class="list-group mb-4"></ul>
 
-    const playerList = create("div", "", "row my-3");
-    playerList.id = "playerList";
+        <h3>Frequently Asked Questions</h3>
+        <div id="faqList"></div>
 
-    const favoriteTitle = create("h3", "Favorite Players");
-    const favoriteList = create("ul", "", "list-group mb-4");
-    favoriteList.id = "favoriteList";
+        <h3>Recent Activities</h3>
+        <ul id="activityList" class="list-group mb-3"></ul>
 
-    const faqTitle = create("h3", "Frequently Asked Questions");
-    const faqList = create("div", "", "mb-4");
-    faqList.id = "faqList";
+        <button data-action="clear" class="btn btn-secondary">
+        Clear Activities</button>
 
-    const activityTitle = create("h3", "Recent Activities");
-    const activityList = create("ul", "", "list-group mb-3");
-    activityList.id = "activityList";
-
-    const clear = create("button", "Clear Activities", "btn btn-secondary");
-    clear.type = "button";
-    clear.dataset.action = "clear";
-
-    const theme = create(
-        "button",
-        document.body.classList.contains("dark-mode") ? "Light Mode" : "Dark Mode",
-        "btn btn-dark ms-2"
-    );
-
-    theme.type = "button";
-    theme.dataset.action = "theme";
-
-    section.append(
-        title, searchTitle, search, playerList,
-        favoriteTitle, favoriteList,
-        faqTitle, faqList,
-        activityTitle, activityList,
-        clear, theme
-    );
+        <button data-action="theme" class="btn btn-dark">
+        Dark Mode</button>
+    `;
 
     main.append(section);
 
-    // Search players
+    // Search
+    const search = document.getElementById("playerSearch");
+
     search.addEventListener("input", e => {
         const value = e.target.value.toLowerCase();
-
-        const filtered = players.filter(player =>
-            player.name.toLowerCase().includes(value)
+        const filtered = players.filter(p =>
+            p.name.toLowerCase().includes(value)
         );
 
-        renderPlayers(filtered);
+        const list = document.getElementById("playerList");
+        list.textContent = "";
+
+        filtered.forEach(p => {
+            const card = document.createElement("div");
+            card.classList.add("col-md-4", "mb-3");
+
+            const name = document.createElement("h4");
+            name.textContent = p.name;
+
+            const position = document.createElement("p");
+            position.textContent = p.position;
+
+            const button = document.createElement("button");
+            button.textContent = favorites.includes(p.id)
+                ? "Remove Favorite" : "Add Favorite";
+            button.dataset.action = "favorite";
+            button.dataset.id = p.id;
+            button.classList.add("btn", "btn-danger");
+
+            card.append(name, position, button);
+            list.append(card);
+        });
     });
 
-    // Enter key
     search.addEventListener("keydown", e => {
         if (e.key === "Enter") {
             e.preventDefault();
@@ -217,32 +215,37 @@ if (main) {
         ["What are the club colors?", "Red and white."]
     ];
 
-    questions.forEach(faq => {
-        const item = create("div", "", "border p-3 mb-2");
-        const question = create("button", faq[0], "btn w-100 text-start");
-        const answer = create("p", faq[1]);
+    const faqList = document.getElementById("faqList");
 
-        question.type = "button";
+    questions.forEach(faq => {
+        const item = document.createElement("div");
+        item.classList.add("border", "p-3", "mb-2");
+
+        const question = document.createElement("button");
+        question.textContent = faq[0];
         question.dataset.action = "faq";
+        question.setAttribute("type", "button");
+
+        const answer = document.createElement("p");
+        answer.textContent = faq[1];
         answer.style.display = "none";
 
         item.append(question, answer);
         faqList.append(item);
     });
 
-    // Event delegation
+    // Event Delegation
     main.addEventListener("click", e => {
         const button = e.target.closest("button[data-action]");
         if (!button) return;
 
         const action = button.dataset.action;
 
-        // Favorite players
         if (action === "favorite") {
-            const id = Number(button.dataset.playerId);
+            const id = Number(button.dataset.id);
 
             if (favorites.includes(id)) {
-                favorites = favorites.filter(item => item !== id);
+                favorites = favorites.filter(x => x !== id);
             } else {
                 favorites.push(id);
             }
@@ -250,205 +253,105 @@ if (main) {
             addActivity("Updated favorite players");
         }
 
-        // FAQ
         if (action === "faq") {
             const answer = button.nextElementSibling;
-            const opened = answer.style.display === "none";
-
-            answer.style.display = opened ? "block" : "none";
-            button.classList.toggle("active", opened);
+            answer.style.display =
+                answer.style.display === "none" ? "block" : "none";
+            button.classList.toggle("active");
         }
 
-        // Delete activity
         if (action === "delete") {
-            const item = button.closest("li");
-            const id = Number(item.dataset.activityId);
-
-            activities = activities.filter(a => a.id !== id);
-
-            item.remove();
+            const li = button.closest("li");
+            activities = activities.filter(
+                x => x.id !== Number(li.dataset.id)
+            );
+            li.remove();
             saveData();
         }
 
-        // Clear activities
         if (action === "clear") {
             activities = [];
             saveData();
-            renderActivities();
+            render();
         }
 
-        // Dark mode
         if (action === "theme") {
             document.body.classList.toggle("dark-mode");
 
             const dark = document.body.classList.contains("dark-mode");
-
             localStorage.setItem("theme", dark ? "dark" : "light");
             button.textContent = dark ? "Light Mode" : "Dark Mode";
         }
     });
 
-    render();
-
-    // Search tables
+    // Table Search
     document.querySelectorAll("table").forEach(table => {
         const rows = table.querySelectorAll("tbody tr");
 
         if (rows.length > 0) {
-            const input = create("input", "", "form-control mb-3");
+            const input = document.createElement("input");
             input.placeholder = "Search matches...";
+            input.classList.add("form-control", "mb-3");
 
             table.parentElement.prepend(input);
 
             input.addEventListener("input", e => {
-                const value = e.target.value.toLowerCase();
-
                 rows.forEach(row => {
                     row.style.display =
-                        row.textContent.toLowerCase().includes(value) ? "" : "none";
+                        row.textContent.toLowerCase().includes(
+                            e.target.value.toLowerCase()
+                        ) ? "" : "none";
                 });
             });
         }
     });
+
+    render();
 }
 
-// Contact form
-const phone = document.getElementById("phone");
-const form = phone ? phone.closest("form") : null;
+// Contact Form
+const form = document.querySelector("form");
 
-if (form && phone) {
-    form.setAttribute("novalidate", "true");
+if (form) {
+    const name = form.querySelector('input[type="text"]');
+    const email = form.querySelector('input[type="email"]');
+    const phone = form.querySelector('input[type="tel"]') ||
+                  form.querySelector('input[name="phone"]') ||
+                  form.querySelector("#phone");
+    const message = form.querySelector("textarea");
 
-    const messageBox = create("p", "");
-    messageBox.id = "formMessage";
-    form.append(messageBox);
+    const result = document.createElement("p");
+    form.append(result);
 
-    // Validate form
     form.addEventListener("submit", e => {
         e.preventDefault();
-
-        const data = new FormData(form);
-
-        const name = String(data.get("name") || "").trim();
-        const email = String(data.get("email") || "").trim();
-        const number = String(data.get("phone") || "").trim();
-        const message = String(data.get("message") || "").trim();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phonePattern = /^01[0125][0-9]{8}$/;
 
-        messageBox.textContent = "";
-        phone.classList.remove("is-invalid");
-
-        if (!name || !email || !number || !message) {
-            messageBox.textContent = "Please fill in all required fields.";
-            messageBox.style.color = "red";
+        if (!name || !email || !phone || !message ||
+            !name.value.trim() || !email.value.trim() ||
+            !phone.value.trim() || !message.value.trim()) {
+            result.textContent = "Please fill in all fields.";
+            result.style.color = "red";
         }
-        else if (!emailPattern.test(email)) {
-            messageBox.textContent = "Enter a valid email address.";
-            messageBox.style.color = "red";
+        else if (!emailPattern.test(email.value.trim())) {
+            result.textContent = "Enter a valid email.";
+            result.style.color = "red";
         }
-        else if (!phonePattern.test(number)) {
-            messageBox.textContent =
-                "Enter a valid Egyptian mobile number (11 digits).";
-
-            messageBox.style.color = "red";
-            phone.classList.add("is-invalid");
+        else if (!phonePattern.test(phone.value.trim())) {
+            result.textContent = "Enter a valid Egyptian mobile number.";
+            result.style.color = "red";
         }
         else {
-            messageBox.textContent =
-                "Thank you " + name + "! Your message was received.";
-
-            messageBox.style.color = "green";
-
-            if (main) {
-                addActivity("Submitted contact form");
-            }
-
+            result.textContent = "Your message was received.";
+            result.style.color = "green";
             form.reset();
         }
     });
 
-    // Clear validation message
     form.addEventListener("input", e => {
-        if (e.target.matches("input, textarea")) {
-            messageBox.textContent = "";
-            e.target.classList.remove("is-invalid");
-        }
+        result.textContent = "";
+        e.target.classList.remove("is-invalid");
     });
 }
-
-// Dark mode styles
-const style = document.createElement("style");
-
-style.textContent = `
-    body.dark-mode {
-        background-color: #181818 !important;
-        color: #f5f5f5 !important;
-    }
-
-    body.dark-mode main {
-        background-color: #242424 !important;
-        color: #f5f5f5 !important;
-    }
-
-    body.dark-mode main *:not(img):not(button):not(input):not(textarea):not(select) {
-        color: #f5f5f5 !important;
-    }
-
-    body.dark-mode main .card,
-    body.dark-mode main .list-group-item,
-    body.dark-mode main .border {
-        background-color: #303030 !important;
-        color: #f5f5f5 !important;
-        border-color: #555 !important;
-    }
-
-    body.dark-mode table,
-    body.dark-mode .table {
-        --bs-table-bg: #303030;
-        --bs-table-color: #f5f5f5;
-        --bs-table-striped-bg: #383838;
-        --bs-table-striped-color: #f5f5f5;
-        --bs-table-hover-bg: #444;
-        --bs-table-hover-color: #fff;
-        --bs-table-border-color: #555;
-
-        background-color: #303030 !important;
-        color: #f5f5f5 !important;
-    }
-
-    body.dark-mode td,
-    body.dark-mode th {
-        background-color: #303030 !important;
-        color: #f5f5f5 !important;
-        border-color: #555 !important;
-        box-shadow: none !important;
-    }
-
-    body.dark-mode .table-light,
-    body.dark-mode .bg-light,
-    body.dark-mode .bg-white {
-        background-color: #303030 !important;
-        color: #f5f5f5 !important;
-    }
-
-    body.dark-mode input,
-    body.dark-mode textarea,
-    body.dark-mode select {
-        background-color: #333 !important;
-        color: white !important;
-        border-color: #666 !important;
-    }
-
-    body.dark-mode input::placeholder,
-    body.dark-mode textarea::placeholder {
-        color: #bbb !important;
-    }
-
-    body.dark-mode img {
-        opacity: 1 !important;
-    }
-`;
-
-document.head.append(style);

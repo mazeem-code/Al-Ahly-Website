@@ -2,10 +2,9 @@ const main = document.querySelector("main");
 const pageTitle = document.querySelector("h1");
 const allImages = document.querySelectorAll("img");
 
-if (main && main.children.length > 0) {
-    const firstSection = main.children[0];
-    const parent = firstSection.parentElement;
-    const nextSection = firstSection.nextElementSibling;
+// Load saved theme
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark-mode");
 }
 
 const players = [
@@ -19,9 +18,16 @@ const players = [
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let activities = JSON.parse(localStorage.getItem("activities")) || [];
 
+// Save data
 function saveData() {
     localStorage.setItem("favorites", JSON.stringify(favorites));
     localStorage.setItem("activities", JSON.stringify(activities));
+}
+
+if (main && main.children.length > 0) {
+    const firstSection = main.children[0];
+    const parent = firstSection.parentElement;
+    const nextSection = firstSection.nextElementSibling;
 }
 
 if (main) {
@@ -61,6 +67,12 @@ if (main) {
 
     main.append(section);
 
+    const themeButton = document.getElementById("themeButton");
+
+    if (document.body.classList.contains("dark-mode")) {
+        themeButton.textContent = "Light Mode";
+    }
+
     const activityTemplate = document.createElement("template");
 
     activityTemplate.innerHTML = `
@@ -73,6 +85,7 @@ if (main) {
         </li>
     `;
 
+    // Display players
     function renderPlayers(list = players) {
         const playerList = document.getElementById("playerList");
         playerList.textContent = "";
@@ -94,6 +107,7 @@ if (main) {
 
             const button = document.createElement("button");
             button.classList.add("btn", "btn-danger");
+
             button.textContent = favorites.includes(player.id)
                 ? "Remove Favorite"
                 : "Add Favorite";
@@ -110,6 +124,7 @@ if (main) {
         playerList.append(fragment);
     }
 
+    // Display favorite players
     function renderFavorites() {
         const favoriteList = document.getElementById("favoriteList");
         favoriteList.textContent = "";
@@ -131,6 +146,7 @@ if (main) {
         });
     }
 
+    // Display activities
     function render() {
         const activityList = document.getElementById("activityList");
         activityList.textContent = "";
@@ -150,6 +166,7 @@ if (main) {
         activityList.append(fragment);
     }
 
+    // Add a new activity
     function addActivity(message) {
         activities.unshift({
             id: Date.now(),
@@ -170,6 +187,7 @@ if (main) {
 
     const playerSearch = document.getElementById("playerSearch");
 
+    // Search players
     playerSearch.addEventListener("input", function(e) {
         const value = e.target.value.toLowerCase();
 
@@ -180,6 +198,7 @@ if (main) {
         renderPlayers(filtered);
     });
 
+    // Handle Enter key
     playerSearch.addEventListener("keydown", function(e) {
         if (e.key === "Enter") {
             e.preventDefault();
@@ -204,6 +223,7 @@ if (main) {
 
     const faqList = document.getElementById("faqList");
 
+    // Display FAQ questions
     questions.forEach(faq => {
         const item = document.createElement("div");
         item.classList.add("border", "p-3", "mb-2");
@@ -222,6 +242,7 @@ if (main) {
         faqList.append(item);
     });
 
+    // Handle interactive buttons
     main.addEventListener("click", function(e) {
         const button = e.target.closest("button[data-action]");
 
@@ -273,11 +294,14 @@ if (main) {
 
             const dark = document.body.classList.contains("dark-mode");
 
+            localStorage.setItem("theme", dark ? "dark" : "light");
+
             button.textContent = dark ? "Light Mode" : "Dark Mode";
             button.style.backgroundColor = dark ? "#b00000" : "#222";
         }
     });
 
+    // Contact form validation
     const form = document.querySelector("form");
 
     if (form) {
@@ -286,6 +310,9 @@ if (main) {
         const messageBox = document.createElement("p");
         messageBox.id = "formMessage";
         form.append(messageBox);
+
+        const phoneInput = form.querySelector("#phone") ||
+                           form.querySelector('[name="phone"]');
 
         form.addEventListener("submit", function(e) {
             e.preventDefault();
@@ -296,17 +323,17 @@ if (main) {
             const email = String(formData.get("email") || "").trim();
             const message = String(formData.get("message") || "").trim();
 
-            const phoneInput = form.querySelector(
-                'input[type="tel"], input[name*="phone" i], input[name*="mobile" i], input[name*="tel" i]'
-            );
-
-            const phone = phoneInput ? phoneInput.value.trim() : "";
+            const phone = phoneInput
+                ? phoneInput.value.trim()
+                : "";
 
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             const phonePattern = /^01[0125][0-9]{8}$/;
 
-            if (!name || !email || !message) {
-                messageBox.textContent = "Please fill in all required fields.";
+            if (!name || !email || !message || !phone) {
+                messageBox.textContent =
+                    "Please fill in all required fields.";
+
                 messageBox.style.color = "red";
                 return;
             }
@@ -317,13 +344,20 @@ if (main) {
                 return;
             }
 
-            if (phoneInput && !phonePattern.test(phone)) {
+            if (!phoneInput || !phonePattern.test(phone)) {
                 messageBox.textContent =
-                    "Enter a valid Egyptian phone number (11 digits).";
+                    "Enter a valid Egyptian mobile number (11 digits).";
+
                 messageBox.style.color = "red";
-                phoneInput.classList.add("is-invalid");
+
+                if (phoneInput) {
+                    phoneInput.classList.add("is-invalid");
+                }
+
                 return;
             }
+
+            phoneInput.classList.remove("is-invalid");
 
             messageBox.textContent =
                 "Thank you " + name + "! Your message was received.";
@@ -334,6 +368,7 @@ if (main) {
             form.reset();
         });
 
+        // Clear validation message while typing
         form.addEventListener("input", function(e) {
             if (e.target.matches("input, textarea")) {
                 messageBox.textContent = "";
@@ -342,6 +377,7 @@ if (main) {
         });
     }
 
+    // Search tables
     document.querySelectorAll("table").forEach(table => {
         const rows = table.querySelectorAll("tbody tr");
 
@@ -368,6 +404,7 @@ if (main) {
     });
 }
 
+// Apply dark mode styles
 const style = document.createElement("style");
 
 style.textContent = `
@@ -376,30 +413,55 @@ style.textContent = `
         color: #f5f5f5 !important;
     }
 
-    body.dark-mode * {
+    body.dark-mode main,
+    body.dark-mode section,
+    body.dark-mode .content-section,
+    body.dark-mode .container {
+        background-color: #242424 !important;
         color: #f5f5f5 !important;
     }
 
-    body.dark-mode main,
-    body.dark-mode section,
-    body.dark-mode .container {
-        background-color: #242424;
+    body.dark-mode h1,
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode h4,
+    body.dark-mode h5,
+    body.dark-mode p,
+    body.dark-mode li,
+    body.dark-mode label,
+    body.dark-mode td,
+    body.dark-mode th,
+    body.dark-mode span,
+    body.dark-mode legend,
+    body.dark-mode figcaption {
+        color: #f5f5f5 !important;
     }
 
     body.dark-mode .card,
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-light,
+    body.dark-mode article,
     body.dark-mode .list-group-item,
     body.dark-mode .border,
-    body.dark-mode .table {
-        background-color: #333 !important;
-        color: #fff !important;
+    body.dark-mode fieldset {
+        background-color: #303030 !important;
+        color: #f5f5f5 !important;
         border-color: #555 !important;
+    }
+
+    body.dark-mode .table {
+        --bs-table-bg: #303030;
+        --bs-table-color: #f5f5f5;
+        --bs-table-striped-bg: #383838;
+        --bs-table-striped-color: #fff;
+        --bs-table-border-color: #555;
     }
 
     body.dark-mode input,
     body.dark-mode textarea,
     body.dark-mode select {
         background-color: #333 !important;
-        color: white !important;
+        color: #fff !important;
         border-color: #666 !important;
     }
 
@@ -416,8 +478,13 @@ style.textContent = `
         background-color: #222 !important;
     }
 
+    body.dark-mode .text-dark,
+    body.dark-mode .text-muted {
+        color: #eee !important;
+    }
+
     body.dark-mode img {
-        opacity: 1;
+        opacity: 1 !important;
     }
 `;
 

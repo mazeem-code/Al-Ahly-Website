@@ -19,7 +19,6 @@ const players = [
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let activities = JSON.parse(localStorage.getItem("activities")) || [];
 
-// Save data
 function saveData() {
     localStorage.setItem("favorites", JSON.stringify(favorites));
     localStorage.setItem("activities", JSON.stringify(activities));
@@ -74,7 +73,6 @@ if (main) {
         </li>
     `;
 
-    // Display players
     function renderPlayers(list = players) {
         const playerList = document.getElementById("playerList");
         playerList.textContent = "";
@@ -112,7 +110,6 @@ if (main) {
         playerList.append(fragment);
     }
 
-    // Display favorite players
     function renderFavorites() {
         const favoriteList = document.getElementById("favoriteList");
         favoriteList.textContent = "";
@@ -134,7 +131,6 @@ if (main) {
         });
     }
 
-    // Display activities
     function render() {
         const activityList = document.getElementById("activityList");
         activityList.textContent = "";
@@ -154,7 +150,6 @@ if (main) {
         activityList.append(fragment);
     }
 
-    // Add a new activity
     function addActivity(message) {
         activities.unshift({
             id: Date.now(),
@@ -175,7 +170,6 @@ if (main) {
 
     const playerSearch = document.getElementById("playerSearch");
 
-    // Search players
     playerSearch.addEventListener("input", function(e) {
         const value = e.target.value.toLowerCase();
 
@@ -186,7 +180,6 @@ if (main) {
         renderPlayers(filtered);
     });
 
-    // Handle Enter key
     playerSearch.addEventListener("keydown", function(e) {
         if (e.key === "Enter") {
             e.preventDefault();
@@ -211,7 +204,6 @@ if (main) {
 
     const faqList = document.getElementById("faqList");
 
-    // Display FAQ questions
     questions.forEach(faq => {
         const item = document.createElement("div");
         item.classList.add("border", "p-3", "mb-2");
@@ -230,7 +222,6 @@ if (main) {
         faqList.append(item);
     });
 
-    // Handle all interactive buttons
     main.addEventListener("click", function(e) {
         const button = e.target.closest("button[data-action]");
 
@@ -289,7 +280,6 @@ if (main) {
 
     const form = document.querySelector("form");
 
-    // Validate contact form
     if (form) {
         form.setAttribute("novalidate", "true");
 
@@ -306,7 +296,14 @@ if (main) {
             const email = String(formData.get("email") || "").trim();
             const message = String(formData.get("message") || "").trim();
 
+            const phoneInput = form.querySelector(
+                'input[type="tel"], input[name*="phone" i], input[name*="mobile" i], input[name*="tel" i]'
+            );
+
+            const phone = phoneInput ? phoneInput.value.trim() : "";
+
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const phonePattern = /^01[0125][0-9]{8}$/;
 
             if (!name || !email || !message) {
                 messageBox.textContent = "Please fill in all required fields.";
@@ -320,6 +317,14 @@ if (main) {
                 return;
             }
 
+            if (phoneInput && !phonePattern.test(phone)) {
+                messageBox.textContent =
+                    "Enter a valid Egyptian phone number (11 digits).";
+                messageBox.style.color = "red";
+                phoneInput.classList.add("is-invalid");
+                return;
+            }
+
             messageBox.textContent =
                 "Thank you " + name + "! Your message was received.";
 
@@ -329,7 +334,6 @@ if (main) {
             form.reset();
         });
 
-        // Clear validation message while typing
         form.addEventListener("input", function(e) {
             if (e.target.matches("input, textarea")) {
                 messageBox.textContent = "";
@@ -338,7 +342,6 @@ if (main) {
         });
     }
 
-    // Search tables
     document.querySelectorAll("table").forEach(table => {
         const rows = table.querySelectorAll("tbody tr");
 
@@ -365,31 +368,56 @@ if (main) {
     });
 }
 
-// Apply dark mode styles
 const style = document.createElement("style");
 
 style.textContent = `
     body.dark-mode {
-        background-color: #181818;
-        color: white;
+        background-color: #181818 !important;
+        color: #f5f5f5 !important;
     }
 
-    body.dark-mode main {
+    body.dark-mode * {
+        color: #f5f5f5 !important;
+    }
+
+    body.dark-mode main,
+    body.dark-mode section,
+    body.dark-mode .container {
         background-color: #242424;
-        color: white;
     }
 
     body.dark-mode .card,
-    body.dark-mode .list-group-item {
-        background-color: #333;
-        color: white;
-        border-color: #555;
+    body.dark-mode .list-group-item,
+    body.dark-mode .border,
+    body.dark-mode .table {
+        background-color: #333 !important;
+        color: #fff !important;
+        border-color: #555 !important;
     }
 
     body.dark-mode input,
-    body.dark-mode textarea {
-        background-color: #333;
-        color: white;
+    body.dark-mode textarea,
+    body.dark-mode select {
+        background-color: #333 !important;
+        color: white !important;
+        border-color: #666 !important;
+    }
+
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+        color: #bbb !important;
+    }
+
+    body.dark-mode a {
+        color: #ff7777 !important;
+    }
+
+    body.dark-mode .navbar {
+        background-color: #222 !important;
+    }
+
+    body.dark-mode img {
+        opacity: 1;
     }
 `;
 

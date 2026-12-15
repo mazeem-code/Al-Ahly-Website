@@ -168,3 +168,91 @@ legend {
 img {
     height: auto;
 }
+
+/* Dark Mode */
+body.dark-mode {
+    background-color: #181818;
+    color: #f1f1f1;
+}
+
+body.dark-mode main {
+    background-color: #242424;
+    color: #f1f1f1;
+}
+
+body.dark-mode .content-section {
+    color: #f1f1f1;
+    border-bottom-color: #555;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode li,
+body.dark-mode dd,
+body.dark-mode dt,
+body.dark-mode label,
+body.dark-mode legend,
+body.dark-mode figcaption,
+body.dark-mode address,
+body.dark-mode table,
+body.dark-mode th,
+body.dark-mode td,
+body.dark-mode caption {
+    color: #f1f1f1;
+}
+
+body.dark-mode h2,
+body.dark-mode dt,
+body.dark-mode legend,
+body.dark-mode table caption {
+    color: #ff6b6b;
+}
+
+body.dark-mode .news-card {
+    background-color: #333;
+    color: #f1f1f1;
+}
+
+body.dark-mode .news-card h3,
+body.dark-mode .news-card p {
+    color: #f1f1f1;
+}
+
+body.dark-mode a {
+    color: #ff8585;
+}
+
+body.dark-mode a:hover {
+    color: #fff;
+}
+
+body.dark-mode .table {
+    --bs-table-color: #f1f1f1;
+    --bs-table-bg: #292929;
+    --bs-table-border-color: #555;
+    --bs-table-striped-color: #f1f1f1;
+    --bs-table-striped-bg: #333;
+    --bs-table-hover-color: #fff;
+    --bs-table-hover-bg: #444;
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background-color: #333;
+    color: #fff;
+    border-color: #666;
+}
+
+body.dark-mode .form-control::placeholder {
+    color: #bbb;
+}
+
+body.dark-mode fieldset {
+    border-color: #666 !important;
+}
+
+body.dark-mode .form-check-label {
+    color: #f1f1f1;
+}

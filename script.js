@@ -313,65 +313,44 @@ if (main) {
 const form = document.querySelector("form");
 
 if (form) {
-    const nameField = form.querySelector('input[type="text"]');
-    const emailField = form.querySelector('input[type="email"]');
-    const phoneField = form.querySelector('input[type="tel"]') ||
-                       form.querySelector('input[name="phone"]') ||
-                       form.querySelector("#phone");
-    const messageField = form.querySelector("textarea");
-
-    // Add names if they are missing
-    if (nameField && !nameField.name) {
-        nameField.setAttribute("name", "name");
-    }
-
-    if (emailField && !emailField.name) {
-        emailField.setAttribute("name", "email");
-    }
-
-    if (phoneField && !phoneField.name) {
-        phoneField.setAttribute("name", "phone");
-    }
-
-    if (messageField && !messageField.name) {
-        messageField.setAttribute("name", "message");
-    }
-
     const result = document.createElement("p");
     form.append(result);
 
     form.addEventListener("submit", e => {
         e.preventDefault();
 
-        // Read form values using FormData
-        const formData = new FormData(form);
-
-        const name = nameField
-            ? (formData.get(nameField.name) || "").trim() : "";
-
-        const email = emailField
-            ? (formData.get(emailField.name) || "").trim() : "";
-
-        const phone = phoneField
-            ? (formData.get(phoneField.name) || "").trim() : "";
-
-        const message = messageField
-            ? (formData.get(messageField.name) || "").trim() : "";
+        const data = new FormData(form);
+        const nameValue = data.get("name").trim();
+        const emailValue = data.get("email").trim();
+        const phoneValue = data.get("phone").trim();
+        const messageValue = data.get("message").trim();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phonePattern = /^01[0125][0-9]{8}$/;
 
-        if (!name || !email || !phone || !message) {
+        form.querySelectorAll(".is-invalid").forEach(field => {
+            field.classList.remove("is-invalid");
+        });
+
+        if (!nameValue || !emailValue || !phoneValue || !messageValue) {
             result.textContent = "Please fill in all fields.";
             result.style.color = "red";
+
+            ["name", "email", "phone", "message"].forEach(fieldName => {
+                if (!data.get(fieldName).trim()) {
+                    form.elements[fieldName].classList.add("is-invalid");
+                }
+            });
         }
-        else if (!emailPattern.test(email)) {
+        else if (!emailPattern.test(emailValue)) {
             result.textContent = "Enter a valid email.";
             result.style.color = "red";
+            form.elements.email.classList.add("is-invalid");
         }
-        else if (!phonePattern.test(phone)) {
+        else if (!phonePattern.test(phoneValue)) {
             result.textContent = "Enter a valid Egyptian mobile number.";
             result.style.color = "red";
+            form.elements.phone.classList.add("is-invalid");
         }
         else {
             result.textContent = "Your message was received.";

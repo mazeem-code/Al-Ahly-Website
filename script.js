@@ -313,12 +313,29 @@ if (main) {
 const form = document.querySelector("form");
 
 if (form) {
-    const name = form.querySelector('input[type="text"]');
-    const email = form.querySelector('input[type="email"]');
-    const phone = form.querySelector('input[type="tel"]') ||
-                  form.querySelector('input[name="phone"]') ||
-                  form.querySelector("#phone");
-    const message = form.querySelector("textarea");
+    const nameField = form.querySelector('input[type="text"]');
+    const emailField = form.querySelector('input[type="email"]');
+    const phoneField = form.querySelector('input[type="tel"]') ||
+                       form.querySelector('input[name="phone"]') ||
+                       form.querySelector("#phone");
+    const messageField = form.querySelector("textarea");
+
+    // Add names if they are missing
+    if (nameField && !nameField.name) {
+        nameField.setAttribute("name", "name");
+    }
+
+    if (emailField && !emailField.name) {
+        emailField.setAttribute("name", "email");
+    }
+
+    if (phoneField && !phoneField.name) {
+        phoneField.setAttribute("name", "phone");
+    }
+
+    if (messageField && !messageField.name) {
+        messageField.setAttribute("name", "message");
+    }
 
     const result = document.createElement("p");
     form.append(result);
@@ -326,20 +343,33 @@ if (form) {
     form.addEventListener("submit", e => {
         e.preventDefault();
 
+        // Read form values using FormData
+        const formData = new FormData(form);
+
+        const name = nameField
+            ? (formData.get(nameField.name) || "").trim() : "";
+
+        const email = emailField
+            ? (formData.get(emailField.name) || "").trim() : "";
+
+        const phone = phoneField
+            ? (formData.get(phoneField.name) || "").trim() : "";
+
+        const message = messageField
+            ? (formData.get(messageField.name) || "").trim() : "";
+
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const phonePattern = /^01[0125][0-9]{8}$/;
 
-        if (!name || !email || !phone || !message ||
-            !name.value.trim() || !email.value.trim() ||
-            !phone.value.trim() || !message.value.trim()) {
+        if (!name || !email || !phone || !message) {
             result.textContent = "Please fill in all fields.";
             result.style.color = "red";
         }
-        else if (!emailPattern.test(email.value.trim())) {
+        else if (!emailPattern.test(email)) {
             result.textContent = "Enter a valid email.";
             result.style.color = "red";
         }
-        else if (!phonePattern.test(phone.value.trim())) {
+        else if (!phonePattern.test(phone)) {
             result.textContent = "Enter a valid Egyptian mobile number.";
             result.style.color = "red";
         }
